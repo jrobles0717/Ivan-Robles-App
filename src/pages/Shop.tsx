@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 
 import { FaShoppingBag } from "react-icons/fa";
 import Seo from "../components/common/Seo";
+import MusicSection from "../components/shop/MusicSection";
 import { useCart } from "../context/CartContext";
 import { sampleProducts, type SampleProduct } from "../data/shopSampleProducts";
 import { getProducts, isShopifyConfigured } from "../lib/shopify";
@@ -131,7 +132,7 @@ const SampleProductCard = ({ product }: { product: SampleProduct }) => {
 
   return (
     <Box {...cardStyle}>
-      <Ribbon label="Muestra" />
+      <Ribbon label="Sample" />
 
       <Box style={{ aspectRatio: "4 / 5" }} overflow="hidden">
         <img
@@ -159,7 +160,7 @@ const SampleProductCard = ({ product }: { product: SampleProduct }) => {
           disabled={added}
           onClick={handleAdd}
         >
-          {added ? "Agregado ✓" : "Add to Cart"}
+          {added ? "Added ✓" : "Add to Cart"}
         </Button>
       </Stack>
     </Box>
@@ -265,7 +266,7 @@ const RealProductCard = ({ product }: { product: ShopifyProduct }) => {
           {!variant.availableForSale
             ? "Sold out"
             : added
-              ? "Agregado ✓"
+              ? "Added ✓"
               : "Add to Cart"}
         </Button>
       </Stack>
@@ -322,7 +323,7 @@ const Shop = () => {
     <>
       <Seo
         title="Shop | Iván Robles"
-        description="Ropa y mercancía oficial de Iván Robles."
+        description="Buy Iván Robles music downloads and official merch."
         path="/shop"
       />
       <Box
@@ -348,7 +349,7 @@ const Shop = () => {
               letterSpacing="0.08em"
               textTransform="uppercase"
             >
-              IROB Merch
+              Official Store
             </Badge>
 
             <Heading
@@ -382,12 +383,36 @@ const Shop = () => {
               textAlign="center"
             >
               <Text color="#66d9ff" fontSize="sm">
-                Estás viendo productos de muestra. Puedes agregarlos al
-                carrito para probar el flujo, pero el pago se activa cuando
-                se conecte la tienda real de Shopify.
+                You're viewing sample tracks and products. You can play the
+                previews and try the cart — checkout activates once the
+                Shopify store is connected.
               </Text>
             </Box>
           )}
+
+          <MusicSection />
+
+          <Box as="section" id="merch">
+          <Stack gap={1} mb={6}>
+            <Badge
+              px={3}
+              py={1}
+              mb={2}
+              w="fit-content"
+              borderRadius="full"
+              bg="rgba(0,170,255,0.14)"
+              color="#66d9ff"
+              border="1px solid rgba(102,217,255,0.24)"
+              fontSize="0.7rem"
+              letterSpacing="0.08em"
+              textTransform="uppercase"
+            >
+              IROB Apparel
+            </Badge>
+            <Heading as="h2" fontSize={{ base: "2rem", md: "2.6rem" }} fontWeight="extrabold">
+              Merch
+            </Heading>
+          </Stack>
 
           {configured && loading && (
             <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
@@ -408,7 +433,7 @@ const Shop = () => {
               textAlign="center"
             >
               <Text color="white" fontSize="xl" fontWeight="bold" mb={3}>
-                No pudimos cargar el catálogo
+                We couldn't load the catalog
               </Text>
               <Text color="gray.400">{error}</Text>
             </Box>
@@ -425,10 +450,10 @@ const Shop = () => {
               textAlign="center"
             >
               <Text color="white" fontSize="xl" fontWeight="bold" mb={3}>
-                Aún no hay productos publicados
+                No merch published yet
               </Text>
               <Text color="gray.400">
-                Agrega productos en Shopify para que aparezcan aquí.
+                New merch is coming soon — stay tuned.
               </Text>
             </Box>
           )}
@@ -448,6 +473,7 @@ const Shop = () => {
               ))}
             </SimpleGrid>
           )}
+          </Box>
         </Box>
       </Box>
     </>

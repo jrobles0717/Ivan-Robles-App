@@ -1,9 +1,14 @@
 import type {
+  MusicTrack,
   RawShopifyCart,
+  RawShopifyMusicProduct,
   RawShopifyProduct,
   ShopifyCart,
   ShopifyProduct,
 } from "../types/shopify";
+
+/** Products with this product type are listed as music, not merch. */
+export const MUSIC_PRODUCT_TYPE = "Music";
 
 const STORE_DOMAIN = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || "";
 const STOREFRONT_TOKEN = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN || "";
@@ -101,10 +106,11 @@ function normalizeProduct(node: RawShopifyProduct): ShopifyProduct {
   };
 }
 
+/** Merch catalog — every product except music downloads. */
 export async function getProducts(first = 20): Promise<ShopifyProduct[]> {
   const query = /* GraphQL */ `
-    query Products($first: Int!) {
-      products(first: $first) {
+    query Products($first: Int!, $query: String) {
+      products(first: $first, query: $query) {
         nodes {
           ${PRODUCT_FIELDS}
         }
@@ -114,6 +120,7 @@ export async function getProducts(first = 20): Promise<ShopifyProduct[]> {
 
   const data = await shopifyFetch<{ products: { nodes: RawShopifyProduct[] } }>(query, {
     first,
+    query: `-product_type:${MUSIC_PRODUCT_TYPE}`,
   });
 
   return data.products.nodes.map(normalizeProduct);
@@ -300,4 +307,89 @@ export async function getCart(cartId: string): Promise<ShopifyCart | null> {
   });
 
   return data.cart ? normalizeCart(data.cart) : null;
+}
+
+// Metafields (namespace "custom") the store sets on each music product.
+// They must have Storefront access enabled in Shopify admin.
+//   preview_audio — File (or URL) with a 30–60s clip
+//   genre         — single line text, e.g. "Afro House"
+//   bpm           — integer
+//   version       — single line text, e.g. "Extended Mix"
+const MUSIC_FIELDS = /* GraphQL */ `
+  id
+  title
+  featuredImage { url altText width height }
+  variants(first: 1) {
+    nodes {
+      id
+      title
+      availableForSale
+      price { amount currencyCode }
+      selectedOptions { name value }
+    }
+  }
+  previewAudio: metafield(namespace: "custom", key: "preview_audio") {
+    value
+    reference {
+      ... on GenericFile { url }
+    }
+  }
+  genre: metafield(namespace: "custom", key: "genre") { value }
+  bpm: metafield(namespace: "custom", key: "bpm") { value }
+  version: metafield(namespace: "custom", key: "version") { value }
+`;
+
+function normalizeTrack(node: RawShopifyMusicProduct): MusicTrack | null {
+  const variant = node.variants.nodes[0];
+  if (!variant) return null;
+
+  const preview = node.previewAudio;
+  const previewUrl =
+    preview?.reference?.url ??
+    (preview?.value?.startsWith("http") ? preview.value : null);
+  const bpm = Number(node.bpm?.value);
+
+  return {
+    id: node.id,
+    title: node.title,
+    version: node.version?.value || undefined,
+    genre: node.genre?.value || undefined,
+    bpm: Number.isFinite(bpm) && bpm > 0 ? bpm : undefined,
+    cover: node.featuredImage?.url ?? null,
+    previewUrl,
+    price: variant.price,
+    variantId: variant.id,
+    availableForSale: variant.availableForSale,
+  };
+}
+
+/** Music downloads, newest first. */
+export async function getMusicTracks(first = 50): Promise<MusicTrack[]> {
+  const query = /* GraphQL */ `
+    query MusicTracks($first: Int!, $query: String!) {
+      products(first: $first, query: $query, sortKey: CREATED_AT, reverse: true) {
+        nodes {
+          ${MUSIC_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await shopifyFetch<{
+    products: { nodes: RawShopifyMusicProduct[] };
+  }>(query, { first, query: `product_type:${MUSIC_PRODUCT_TYPE}` });
+
+  return data.products.nodes
+    .map(normalizeTrack)
+    .filter((t): t is MusicTrack => t !== null);
+}
+
+/**
+ * One-click purchase: creates a single-line cart and returns Shopify's
+ * checkout URL. After paying, Shopify Digital Downloads shows the download
+ * link on the order status page and emails it to the buyer.
+ */
+export async function buyNow(variantId: string): Promise<string> {
+  const cart = await createCart([{ merchandiseId: variantId, quantity: 1 }]);
+  return cart.checkoutUrl;
 }

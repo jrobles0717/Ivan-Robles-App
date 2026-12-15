@@ -59,3 +59,18 @@ body {
 .cart-badge-bump {
   animation: cart-badge-bump 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Shop music: animated equalizer next to the playing track */
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce 0.9s ease-in-out infinite;
+}
+
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar { animation: none; transform: scaleY(0.6); }
+}

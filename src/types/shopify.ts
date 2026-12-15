@@ -75,3 +75,37 @@ export interface RawShopifyCart {
   cost: ShopifyCart["cost"];
   lines?: { nodes: ShopifyCartLine[] };
 }
+
+// A track sold as a digital download. Built from a Shopify product whose
+// product type is "Music"; preview/genre/BPM come from product metafields.
+export interface MusicTrack {
+  id: string;
+  title: string;
+  /** e.g. "Original Mix", "Extended Mix", "DJ Mix" */
+  version?: string;
+  genre?: string;
+  bpm?: number;
+  cover: string | null;
+  /** Short public clip (30–60s). The full file lives only in Shopify. */
+  previewUrl: string | null;
+  price: ShopifyMoney;
+  /** Shopify variant to buy; absent for sample tracks. */
+  variantId?: string;
+  availableForSale: boolean;
+}
+
+interface RawMetafield {
+  value: string;
+  reference?: { url?: string } | null;
+}
+
+export interface RawShopifyMusicProduct {
+  id: string;
+  title: string;
+  featuredImage: ShopifyImage | null;
+  variants: { nodes: ShopifyVariant[] };
+  previewAudio: RawMetafield | null;
+  genre: RawMetafield | null;
+  bpm: RawMetafield | null;
+  version: RawMetafield | null;
+}

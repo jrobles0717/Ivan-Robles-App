@@ -63,7 +63,7 @@ const CartDrawer = () => {
       window.location.href = cart.checkoutUrl;
     } catch (err) {
       setCheckoutError(
-        err instanceof Error ? err.message : "No se pudo iniciar el pago"
+        err instanceof Error ? err.message : "Could not start checkout"
       );
       setCheckingOut(false);
     }
@@ -143,7 +143,7 @@ const CartDrawer = () => {
                 _hover={{ bg: "rgba(0,170,255,0.1)" }}
                 onClick={handleContinueShopping}
               >
-                Seguir comprando
+                Continue shopping
               </Button>
             </Stack>
           ) : (
@@ -255,9 +255,9 @@ const CartDrawer = () => {
               onClick={handleCheckout}
             >
               {!isCheckoutEligible
-                ? "Conecta Shopify para pagar"
+                ? "Checkout available soon"
                 : checkingOut
-                  ? "Redirigiendo..."
+                  ? "Redirecting..."
                   : "Checkout"}
             </Button>
 
