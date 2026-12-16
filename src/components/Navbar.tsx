@@ -1,17 +1,21 @@
 import {
+  Badge,
   Box,
   Button,
   Flex,
   HStack,
+  IconButton,
   Image,
   Stack,
   Text,
   chakra,
 } from "@chakra-ui/react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { ChakraRouterLink } from "../components/common/ChakraRouterLink";
+import { FaShoppingBag } from "react-icons/fa";
 import { HiOutlineBell } from "react-icons/hi";
+import { useCart } from "../context/CartContext";
 import { useLocation } from "react-router-dom";
 
 const NAVBAR_HEIGHT = {
@@ -191,6 +195,57 @@ const MenuToggleButton = ({ isOpen, onToggle }: MenuToggleButtonProps) => {
   );
 };
 
+const CartButton = () => {
+  const { totalQuantity, openCart } = useCart();
+  const prevQuantity = useRef(totalQuantity);
+  const [bump, setBump] = useState(false);
+
+  useEffect(() => {
+    if (totalQuantity > prevQuantity.current) {
+      setBump(true);
+      const timeout = setTimeout(() => setBump(false), 350);
+      prevQuantity.current = totalQuantity;
+      return () => clearTimeout(timeout);
+    }
+    prevQuantity.current = totalQuantity;
+  }, [totalQuantity]);
+
+  // Music is bought one track at a time (straight to checkout), so the
+  // cart only matters once merch is in it.
+  if (totalQuantity === 0) return null;
+
+  return (
+    <Box position="relative">
+      <IconButton
+        aria-label="Open cart"
+        variant="ghost"
+        color="white"
+        _hover={{ bg: "rgba(255,255,255,0.08)" }}
+        onClick={openCart}
+      >
+        <FaShoppingBag />
+      </IconButton>
+      {totalQuantity > 0 && (
+        <Badge
+          className={bump ? "cart-badge-bump" : undefined}
+          position="absolute"
+          top="-2px"
+          right="-2px"
+          borderRadius="full"
+          bg="#00aaff"
+          color="white"
+          fontSize="0.65rem"
+          px={1.5}
+          minW="18px"
+          textAlign="center"
+        >
+          {totalQuantity}
+        </Badge>
+      )}
+    </Box>
+  );
+};
+
 const Navbar: React.FC = () => {
   const [isOpen, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -217,6 +272,7 @@ const Navbar: React.FC = () => {
     () => [
       { label: "Home", to: "/" },
       { label: "About Me", to: "/about" },
+      { label: "Shop", to: "/shop" },
     ],
     []
   );
@@ -288,9 +344,10 @@ const Navbar: React.FC = () => {
                   filter="blur(12px)"
                 />
                 <Image
-                  src="/assets/irob-logo.png"
-                  alt="Ivan Robles Logo"
-                  boxSize={{ base: "42px", md: "48px" }}
+                  src="/assets/irob-logo-wide.webp"
+                  alt="IROB — Ivan Robles logo"
+                  h={{ base: "30px", md: "36px" }}
+                  w="auto"
                   objectFit="contain"
                   position="relative"
                   zIndex={1}
@@ -352,6 +409,8 @@ const Navbar: React.FC = () => {
                 );
               })}
 
+              <CartButton />
+
               <ChakraRouterLink
                 to="/subscribe"
                 _hover={{ textDecoration: "none" }}
@@ -378,11 +437,14 @@ const Navbar: React.FC = () => {
               </ChakraRouterLink>
             </HStack>
 
-            {/* Mobile Menu Toggle */}
-            <MenuToggleButton
-              isOpen={isOpen}
-              onToggle={() => setOpen((prev) => !prev)}
-            />
+            {/* Mobile Cart + Menu Toggle */}
+            <HStack gap={2} display={{ base: "flex", md: "none" }}>
+              <CartButton />
+              <MenuToggleButton
+                isOpen={isOpen}
+                onToggle={() => setOpen((prev) => !prev)}
+              />
+            </HStack>
           </Flex>
 
           {/* Mobile Menu */}
