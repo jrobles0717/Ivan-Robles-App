@@ -416,9 +416,6 @@ const MusicSection = () => {
     }
   };
 
-  // Hide the section entirely if the store has no music yet.
-  if (configured && !loading && !error && tracks.length === 0) return null;
-
   return (
     <Box as="section" id="music" mb={{ base: 16, md: 20 }}>
       <Stack
@@ -462,6 +459,21 @@ const MusicSection = () => {
       >
         {loading &&
           Array.from({ length: 3 }).map((_, i) => <SkeletonRow key={i} />)}
+
+        {!loading && !error && tracks.length === 0 && (
+          <Box p={{ base: 8, md: 10 }} textAlign="center">
+            <Box color="#66d9ff" fontSize="2xl" mb={3} display="inline-block">
+              <FaMusic />
+            </Box>
+            <Text color="white" fontWeight="bold" fontSize="lg" mb={2}>
+              New music drops soon
+            </Text>
+            <Text color="gray.400" fontSize="sm" maxW="420px" mx="auto">
+              Tracks will be available here to preview and download. Check
+              back soon.
+            </Text>
+          </Box>
+        )}
 
         {!loading && error && tracks.length === 0 && (
           <Box p={8} textAlign="center">

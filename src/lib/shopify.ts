@@ -12,7 +12,7 @@ export const MUSIC_PRODUCT_TYPE = "Music";
 
 const STORE_DOMAIN = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || "";
 const STOREFRONT_TOKEN = import.meta.env.VITE_SHOPIFY_STOREFRONT_TOKEN || "";
-const API_VERSION = import.meta.env.VITE_SHOPIFY_API_VERSION || "2025-01";
+const API_VERSION = import.meta.env.VITE_SHOPIFY_API_VERSION || "2026-04";
 
 export const isShopifyConfigured = () =>
   Boolean(STORE_DOMAIN && STOREFRONT_TOKEN);
