@@ -210,6 +210,10 @@ const CartButton = () => {
     prevQuantity.current = totalQuantity;
   }, [totalQuantity]);
 
+  // Music is bought one track at a time (straight to checkout), so the
+  // cart only matters once merch is in it.
+  if (totalQuantity === 0) return null;
+
   return (
     <Box position="relative">
       <IconButton

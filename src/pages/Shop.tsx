@@ -319,6 +319,10 @@ const Shop = () => {
     };
   }, [configured]);
 
+  // With a real store that has no merch yet (music only), hide the section.
+  const showMerch =
+    !configured || loading || Boolean(error) || products.length > 0;
+
   return (
     <>
       <Seo
@@ -392,88 +396,71 @@ const Shop = () => {
 
           <MusicSection />
 
-          <Box as="section" id="merch">
-          <Stack gap={1} mb={6}>
-            <Badge
-              px={3}
-              py={1}
-              mb={2}
-              w="fit-content"
-              borderRadius="full"
-              bg="rgba(0,170,255,0.14)"
-              color="#66d9ff"
-              border="1px solid rgba(102,217,255,0.24)"
-              fontSize="0.7rem"
-              letterSpacing="0.08em"
-              textTransform="uppercase"
-            >
-              IROB Apparel
-            </Badge>
-            <Heading as="h2" fontSize={{ base: "2rem", md: "2.6rem" }} fontWeight="extrabold">
-              Merch
-            </Heading>
-          </Stack>
+          {showMerch && (
+            <Box as="section" id="merch">
+              <Stack gap={1} mb={6}>
+                <Badge
+                  px={3}
+                  py={1}
+                  mb={2}
+                  w="fit-content"
+                  borderRadius="full"
+                  bg="rgba(0,170,255,0.14)"
+                  color="#66d9ff"
+                  border="1px solid rgba(102,217,255,0.24)"
+                  fontSize="0.7rem"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                >
+                  IROB Apparel
+                </Badge>
+                <Heading as="h2" fontSize={{ base: "2rem", md: "2.6rem" }} fontWeight="extrabold">
+                  Merch
+                </Heading>
+              </Stack>
 
-          {configured && loading && (
-            <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <SkeletonCard key={i} />
-              ))}
-            </SimpleGrid>
-          )}
+              {configured && loading && (
+                <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <SkeletonCard key={i} />
+                  ))}
+                </SimpleGrid>
+              )}
 
-          {configured && !loading && error && (
-            <Box
-              maxW="640px"
-              mx="auto"
-              borderRadius="28px"
-              bg="rgba(255,255,255,0.05)"
-              border="1px solid rgba(255,255,255,0.10)"
-              p={{ base: 8, md: 10 }}
-              textAlign="center"
-            >
-              <Text color="white" fontSize="xl" fontWeight="bold" mb={3}>
-                We couldn't load the catalog
-              </Text>
-              <Text color="gray.400">{error}</Text>
+              {configured && !loading && error && (
+                <Box
+                  maxW="640px"
+                  mx="auto"
+                  borderRadius="28px"
+                  bg="rgba(255,255,255,0.05)"
+                  border="1px solid rgba(255,255,255,0.10)"
+                  p={{ base: 8, md: 10 }}
+                  textAlign="center"
+                >
+                  <Text color="white" fontSize="xl" fontWeight="bold" mb={3}>
+                    We couldn't load the catalog
+                  </Text>
+                  <Text color="gray.400">{error}</Text>
+                </Box>
+              )}
+
+              {configured && !loading && !error && products.length > 0 && (
+                <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
+                  {products.map((product) => (
+                    <RealProductCard key={product.id} product={product} />
+                  ))}
+                </SimpleGrid>
+              )}
+
+              {!configured && (
+                <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
+                  {sampleProducts.map((product) => (
+                    <SampleProductCard key={product.id} product={product} />
+                  ))}
+                </SimpleGrid>
+              )}
             </Box>
           )}
-
-          {configured && !loading && !error && products.length === 0 && (
-            <Box
-              maxW="640px"
-              mx="auto"
-              borderRadius="28px"
-              bg="rgba(255,255,255,0.05)"
-              border="1px solid rgba(255,255,255,0.10)"
-              p={{ base: 8, md: 10 }}
-              textAlign="center"
-            >
-              <Text color="white" fontSize="xl" fontWeight="bold" mb={3}>
-                No merch published yet
-              </Text>
-              <Text color="gray.400">
-                New merch is coming soon — stay tuned.
-              </Text>
-            </Box>
-          )}
-
-          {configured && !loading && !error && products.length > 0 && (
-            <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
-              {products.map((product) => (
-                <RealProductCard key={product.id} product={product} />
-              ))}
-            </SimpleGrid>
-          )}
-
-          {!configured && (
-            <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: 4, md: 6 }}>
-              {sampleProducts.map((product) => (
-                <SampleProductCard key={product.id} product={product} />
-              ))}
-            </SimpleGrid>
-          )}
-          </Box>
         </Box>
       </Box>
     </>
