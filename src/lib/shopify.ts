@@ -65,7 +65,8 @@ const PRODUCT_FIELDS = /* GraphQL */ `
   title
   description
   featuredImage {
-    url
+    # Merch cards are ~300px wide; 900px covers 3x screens.
+    url(transform: { maxWidth: 900 })
     altText
     width
     height
@@ -318,7 +319,14 @@ export async function getCart(cartId: string): Promise<ShopifyCart | null> {
 const MUSIC_FIELDS = /* GraphQL */ `
   id
   title
-  featuredImage { url altText width height }
+  # Covers show at 56–64px; ask Shopify's CDN for a small square instead
+  # of the full upload (often 3000×3000, several MB).
+  featuredImage {
+    url(transform: { maxWidth: 256, maxHeight: 256, crop: CENTER })
+    altText
+    width
+    height
+  }
   variants(first: 1) {
     nodes {
       id
