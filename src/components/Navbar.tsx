@@ -344,9 +344,10 @@ const Navbar: React.FC = () => {
                   filter="blur(12px)"
                 />
                 <Image
-                  src="/assets/irob-logo.png"
-                  alt="Ivan Robles Logo"
-                  boxSize={{ base: "42px", md: "48px" }}
+                  src="/assets/irob-logo-wide.webp"
+                  alt="IROB — Ivan Robles logo"
+                  h={{ base: "30px", md: "36px" }}
+                  w="auto"
                   objectFit="contain"
                   position="relative"
                   zIndex={1}

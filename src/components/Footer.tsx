@@ -126,9 +126,10 @@ const Footer = () => {
               boxShadow="0 16px 40px rgba(0,0,0,0.20)"
             >
               <Image
-                src="/assets/irob-logo.png"
-                alt="Ivan Robles Logo"
-                maxW="90px"
+                src="/assets/irob-logo-wide.webp"
+                alt="IROB — Ivan Robles logo"
+                w="170px"
+                h="auto"
                 objectFit="contain"
               />
             </Box>
