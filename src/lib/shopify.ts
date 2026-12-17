@@ -342,6 +342,15 @@ const MUSIC_FIELDS = /* GraphQL */ `
       ... on GenericFile { url }
     }
   }
+  previewVideo: metafield(namespace: "custom", key: "preview_video") {
+    value
+    reference {
+      ... on Video {
+        sources { url mimeType format width height }
+        previewImage { url(transform: { maxWidth: 720 }) }
+      }
+    }
+  }
   genre: metafield(namespace: "custom", key: "genre") { value }
   bpm: metafield(namespace: "custom", key: "bpm") { value }
   version: metafield(namespace: "custom", key: "version") { value }
@@ -357,6 +366,22 @@ function normalizeTrack(node: RawShopifyMusicProduct): MusicTrack | null {
     (preview?.value?.startsWith("http") ? preview.value : null);
   const bpm = Number(node.bpm?.value);
 
+  // Shopify transcodes uploaded videos into several MP4 renditions (plus
+  // HLS). Pick the smallest MP4 that is still sharp in a phone-sized
+  // player; fall back to the largest one available.
+  const mp4s = (node.previewVideo?.reference?.sources ?? [])
+    .filter((s) => s.format === "mp4" || s.mimeType === "video/mp4")
+    .sort((a, b) => Math.min(a.width, a.height) - Math.min(b.width, b.height));
+  const videoSource =
+    mp4s.find((s) => Math.min(s.width, s.height) >= 480) ??
+    mp4s[mp4s.length - 1];
+  const previewVideo = videoSource
+    ? {
+        url: videoSource.url,
+        poster: node.previewVideo?.reference?.previewImage?.url ?? null,
+      }
+    : null;
+
   return {
     id: node.id,
     title: node.title,
@@ -365,6 +390,7 @@ function normalizeTrack(node: RawShopifyMusicProduct): MusicTrack | null {
     bpm: Number.isFinite(bpm) && bpm > 0 ? bpm : undefined,
     cover: node.featuredImage?.url ?? null,
     previewUrl,
+    previewVideo,
     price: variant.price,
     variantId: variant.id,
     availableForSale: variant.availableForSale,
