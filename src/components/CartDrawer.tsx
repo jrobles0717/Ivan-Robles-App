@@ -1,6 +1,6 @@
 import { Box, Button, HStack, Heading, IconButton, Stack, Text } from "@chakra-ui/react";
 import { FaMinus, FaPlus, FaShoppingBag, FaTimes, FaTrash } from "react-icons/fa";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { CartLineItem } from "../context/CartContext";
 import { createCart } from "../lib/shopify";
@@ -49,6 +49,16 @@ const CartDrawer = () => {
     }
     return Array.from(map.values());
   }, [items]);
+
+  // Coming back from checkout, Safari can restore this page from its
+  // back/forward cache with the button still loading; reset it.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setCheckingOut(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const handleCheckout = async () => {
     setCheckingOut(true);
