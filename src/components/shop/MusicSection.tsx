@@ -9,11 +9,12 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FaDownload, FaMusic, FaPause, FaPlay } from "react-icons/fa";
+import { FaDownload, FaMusic, FaPause, FaPlay, FaVideo } from "react-icons/fa";
 
 import { sampleTracks } from "../../data/shopSampleTracks";
 import { buyNow, getMusicTracks, isShopifyConfigured } from "../../lib/shopify";
 import type { MusicTrack } from "../../types/shopify";
+import VideoPreviewModal from "./VideoPreviewModal";
 
 const money = (amount: string, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
@@ -107,7 +108,9 @@ const usePreviewPlayer = () => {
     []
   );
 
-  return { state, toggle, seek };
+  const stop = useCallback(() => audioRef.current?.pause(), []);
+
+  return { state, toggle, seek, stop };
 };
 
 const EqBars = () => (
@@ -154,6 +157,8 @@ const TrackRow = ({
   onBuy,
 }: TrackRowProps) => {
   const progress = isCurrent && duration > 0 ? time / duration : 0;
+  const hasVideo = Boolean(track.previewVideo);
+  const canPreview = hasVideo || Boolean(track.previewUrl);
   const meta = [track.genre, track.bpm ? `${track.bpm} BPM` : null]
     .filter(Boolean)
     .join(" · ");
@@ -186,11 +191,13 @@ const TrackRow = ({
           type="button"
           onClick={onToggle}
           aria-label={
-            isCurrent && playing
-              ? `Pause preview of ${track.title}`
-              : `Play preview of ${track.title}`
+            hasVideo
+              ? `Watch video preview of ${track.title}`
+              : isCurrent && playing
+                ? `Pause preview of ${track.title}`
+                : `Play preview of ${track.title}`
           }
-          disabled={!track.previewUrl}
+          disabled={!canPreview}
           position="relative"
           flexShrink={0}
           w={{ base: "56px", md: "64px" }}
@@ -198,7 +205,7 @@ const TrackRow = ({
           borderRadius="12px"
           overflow="hidden"
           bg="rgba(255,255,255,0.06)"
-          cursor={track.previewUrl ? "pointer" : "default"}
+          cursor={canPreview ? "pointer" : "default"}
           css={{ "&:hover .play-overlay": { background: "rgba(0,0,0,0.5)" } }}
         >
           {track.cover ? (
@@ -220,7 +227,7 @@ const TrackRow = ({
               <FaMusic />
             </Box>
           )}
-          {track.previewUrl && (
+          {canPreview && (
             <Box
               className="play-overlay"
               position="absolute"
@@ -264,6 +271,24 @@ const TrackRow = ({
               {track.title}
             </Text>
             {isCurrent && playing && <EqBars />}
+            {hasVideo && (
+              <HStack
+                gap={1}
+                px={1.5}
+                py={0.5}
+                flexShrink={0}
+                borderRadius="full"
+                bg="rgba(0,170,255,0.14)"
+                color="#66d9ff"
+                fontSize="0.6rem"
+                fontWeight="bold"
+                letterSpacing="0.06em"
+                textTransform="uppercase"
+              >
+                <FaVideo />
+                <span>Video</span>
+              </HStack>
+            )}
           </HStack>
           {track.version && (
             <Text color="#66d9ff" fontSize="xs" fontWeight="semibold">
@@ -277,40 +302,63 @@ const TrackRow = ({
           )}
         </Stack>
 
-        {/* Progress (desktop) */}
-        <HStack
-          display={{ base: "none", lg: "flex" }}
-          flex="1"
-          maxW="320px"
-          gap={3}
-          opacity={isCurrent ? 1 : 0.35}
-        >
-          <Text color="gray.400" fontSize="xs" w="34px" textAlign="right">
-            {clock(isCurrent ? time : 0)}
-          </Text>
+        {/* Desktop: progress bar for audio, or a watch button for video */}
+        {hasVideo ? (
           <Box
+            display={{ base: "none", lg: "flex" }}
             flex="1"
-            h="4px"
-            borderRadius="full"
-            bg="rgba(255,255,255,0.12)"
-            cursor={isCurrent ? "pointer" : "default"}
-            onClick={(e) => {
-              if (!isCurrent) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              onSeek((e.clientX - rect.left) / rect.width);
-            }}
+            maxW="320px"
+            justifyContent="center"
           >
-            <Box
-              h="100%"
-              w={`${progress * 100}%`}
+            <Button
+              size="sm"
+              variant="outline"
+              gap={2}
               borderRadius="full"
-              bg="linear-gradient(90deg, #00aaff, #66d9ff)"
-            />
+              borderColor="rgba(102,217,255,0.35)"
+              color="#66d9ff"
+              _hover={{ bg: "rgba(0,170,255,0.10)" }}
+              onClick={onToggle}
+            >
+              <FaPlay />
+              Watch preview
+            </Button>
           </Box>
-          <Text color="gray.400" fontSize="xs" w="34px">
-            {isCurrent && duration ? clock(duration) : "—"}
-          </Text>
-        </HStack>
+        ) : (
+          <HStack
+            display={{ base: "none", lg: "flex" }}
+            flex="1"
+            maxW="320px"
+            gap={3}
+            opacity={isCurrent ? 1 : 0.35}
+          >
+            <Text color="gray.400" fontSize="xs" w="34px" textAlign="right">
+              {clock(isCurrent ? time : 0)}
+            </Text>
+            <Box
+              flex="1"
+              h="4px"
+              borderRadius="full"
+              bg="rgba(255,255,255,0.12)"
+              cursor={isCurrent ? "pointer" : "default"}
+              onClick={(e) => {
+                if (!isCurrent) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                onSeek((e.clientX - rect.left) / rect.width);
+              }}
+            >
+              <Box
+                h="100%"
+                w={`${progress * 100}%`}
+                borderRadius="full"
+                bg="linear-gradient(90deg, #00aaff, #66d9ff)"
+              />
+            </Box>
+            <Text color="gray.400" fontSize="xs" w="34px">
+              {isCurrent && duration ? clock(duration) : "—"}
+            </Text>
+          </HStack>
+        )}
 
         {/* Price + buy */}
         <Stack
@@ -382,7 +430,18 @@ const MusicSection = () => {
   const [error, setError] = useState<string | null>(null);
   const [buyingId, setBuyingId] = useState<string | null>(null);
   const [noticeId, setNoticeId] = useState<string | null>(null);
-  const { state, toggle, seek } = usePreviewPlayer();
+  const [videoTrack, setVideoTrack] = useState<MusicTrack | null>(null);
+  const { state, toggle, seek, stop } = usePreviewPlayer();
+  const closeVideo = useCallback(() => setVideoTrack(null), []);
+
+  const openPreview = (track: MusicTrack) => {
+    if (track.previewVideo) {
+      stop();
+      setVideoTrack(track);
+    } else {
+      toggle(track);
+    }
+  };
 
   useEffect(() => {
     if (!configured) return;
@@ -497,12 +556,22 @@ const MusicSection = () => {
               duration={state.duration}
               buying={buyingId === track.id}
               sampleNotice={noticeId === track.id}
-              onToggle={() => toggle(track)}
+              onToggle={() => openPreview(track)}
               onSeek={seek}
               onBuy={() => void handleBuy(track)}
             />
           ))}
       </Box>
+
+      {videoTrack && (
+        <VideoPreviewModal
+          track={videoTrack}
+          price={money(videoTrack.price.amount, videoTrack.price.currencyCode)}
+          buying={buyingId === videoTrack.id}
+          onBuy={() => void handleBuy(videoTrack)}
+          onClose={closeVideo}
+        />
+      )}
 
       {!loading && error && tracks.length > 0 && (
         <Text color="red.300" fontSize="sm" mt={3} textAlign="right">

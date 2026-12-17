@@ -88,6 +88,8 @@ export interface MusicTrack {
   cover: string | null;
   /** Short public clip (30–60s). The full file lives only in Shopify. */
   previewUrl: string | null;
+  /** Optional promo video; when present, play opens it instead of the audio. */
+  previewVideo?: { url: string; poster: string | null } | null;
   price: ShopifyMoney;
   /** Shopify variant to buy; absent for sample tracks. */
   variantId?: string;
@@ -99,12 +101,29 @@ interface RawMetafield {
   reference?: { url?: string } | null;
 }
 
+interface RawVideoSource {
+  url: string;
+  mimeType: string;
+  format: string;
+  width: number;
+  height: number;
+}
+
+interface RawVideoMetafield {
+  value: string;
+  reference?: {
+    sources?: RawVideoSource[];
+    previewImage?: { url: string } | null;
+  } | null;
+}
+
 export interface RawShopifyMusicProduct {
   id: string;
   title: string;
   featuredImage: ShopifyImage | null;
   variants: { nodes: ShopifyVariant[] };
   previewAudio: RawMetafield | null;
+  previewVideo: RawVideoMetafield | null;
   genre: RawMetafield | null;
   bpm: RawMetafield | null;
   version: RawMetafield | null;
