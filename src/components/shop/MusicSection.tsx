@@ -461,6 +461,17 @@ const MusicSection = () => {
     };
   }, [configured]);
 
+  // Safari (iOS especially) restores the page from its back/forward cache
+  // when the buyer returns from checkout, frozen with the Buy button still
+  // loading. Reset it whenever the page is shown from that cache.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setBuyingId(null);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   const handleBuy = async (track: MusicTrack) => {
     if (!track.variantId) {
       setNoticeId(track.id);
